@@ -21,19 +21,14 @@ from cloakprompt.utils.file_loader import InputLoader
 from cloakprompt import __version__
 
 # Initialize Typer app
-app = typer.Typer(
-    name="cloakprompt",
-    help="Redact sensitive information from text before sending to LLMs",
-    add_completion=False
-)
+app = typer.Typer(name="cloakprompt",
+                  help="Redact sensitive information from text before sending to LLMs",
+                  add_completion=False)
 
 # Initialize Rich console
 console = Console()
 # Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 @app.command()
@@ -65,12 +60,8 @@ def redact(
             print_banner(console)
         
         # Initialize components
-        with Progress(
-            SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
-            console=console,
-            disable=quiet
-        ) as progress:
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"),
+                      console=console, disable=quiet) as progress:
             task_id = progress.add_task("Initializing redactor...", total=None)
             
             config_parser = ConfigParser()
@@ -86,20 +77,11 @@ def redact(
         
         # Load input
         try:
-            with Progress(
-                SpinnerColumn(),
-                TextColumn("[progress.description]{task.description}"),
-                console=console,
-                disable=quiet
-            ) as progress:
+            with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"),
+                          console=console, disable=quiet) as progress:
                 progress.add_task("Loading input...", total=None)
                 
-                input_text = InputLoader.load_input(
-                    text=text,
-                    file_path=file,
-                    use_stdin=stdin
-                )
-                
+                input_text = InputLoader.load_input(text=text, file_path=file, use_stdin=stdin)
                 progress.update(task_id, description="Input loaded")
                 
         except Exception as e:
@@ -108,12 +90,8 @@ def redact(
         
         # Perform redaction
         try:
-            with Progress(
-                SpinnerColumn(),
-                TextColumn("[progress.description]{task.description}"),
-                console=console,
-                disable=quiet
-            ) as progress:
+            with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"),
+                          console=console, disable=quiet) as progress:
                 progress.add_task("Redacting sensitive information...", total=None)
                 
                 if details:
@@ -149,6 +127,8 @@ def redact(
             print(redacted_text)
         elif file and not quiet:
             print(f'Redaction completed successfully. Check the directory {os.path.dirname(file_name)}.')
+        else:
+            print(redacted_text)
         
         # Show detailed information if requested
         if details and redactions and not quiet:
@@ -182,9 +162,10 @@ def redact(
 @app.command()
 def patterns(
     config: Optional[str] = typer.Option(None, "--config", "-c", help="Custom configuration file"),
-    verbose: bool = typer.Option(False, "--verbose", "-v", help="Enable verbose logging")
-):
-    """Show available redaction patterns."""
+    verbose: bool = typer.Option(False, "--verbose", "-v", help="Enable verbose logging")):
+    """
+    Show available redaction patterns.
+    """
     try:
         setup_logging(verbose)
         print_banner(console)
@@ -201,13 +182,17 @@ def patterns(
 
 @app.command()
 def version():
-    """Show version information."""
+    """
+    Show version information.
+    """
     console.print(f"🔒 CloakPrompt v{__version__}")
-    console.print("Secure text redaction for LLM interactions")
+    console.print("Secure text redaction")
 
 
 def main():
-    """Main entry point."""
+    """
+    Main entry point.
+    """
     app()
 
 

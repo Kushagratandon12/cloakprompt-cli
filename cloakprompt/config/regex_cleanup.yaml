@@ -9,9 +9,18 @@ patterns:
       - name: username
         placeholder: <REDACT_USERNAME>
         regex: '\b(user(name)?|login|uid)\s*[:=]\s*[A-Za-z0-9._-]{3,30}\b'
-      - name: password
+      - name: password_natural_language
+        placeholder: password is <REDACT_PASSWORD>
+        regex: '(?i)\bpassword\s+is\s+["'']?[A-Za-z0-9!@#$%^&*()_+=-]{6,50}["'']?'
+      - name: password_key_value
         placeholder: <REDACT_PASSWORD>
-        regex: '\b(pass(word)?|pwd)\s*[:=]\s*["'']?[A-Za-z0-9!@#$%^&*()_+=-]{6,50}["'']?\b'
+        regex: '(?i)\bpass(?:word)?\s*[:=]\s*["'']?[A-Za-z0-9!@#$%^&*()_+=-]{6,50}["'']?'
+      - name: pwd_key_value
+        placeholder: <REDACT_PASSWORD>
+        regex: '(?i)\bpwd\s*[:=]\s*["'']?[A-Za-z0-9!@#$%^&*()_+=-]{6,50}["'']?'
+      - name: pass_bare
+        placeholder: pass <REDACT_PASSWORD>
+        regex: '(?i)\bpass\s+(?!the\b|through\b|word\b|away\b|out\b|it\b|this\b|that\b|for\b|on\b|in\b|with\b|to\b|a\b|an\b)["'']?[A-Za-z0-9!@#$%^&*()_+=-]{6,50}["'']?'
 
   AWS_CREDENTIALS:
     description: "Regex for AWS keys"

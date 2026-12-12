@@ -24,10 +24,21 @@ CloakPrompt is a command-line tool that automatically detects and redacts sensit
 git clone https://github.com/Kushagratandon12/cloakprompt-cli.git
 cd cloakprompt-cli
 
-# Install the package with dependencies
-pip install -e .
+# Recommended: install with uv (builds and links the CLI into .venv/bin)
+uv sync
 
-# Or install with development dependencies
+# Run the project CLI from the virtualenv (avoids an older global install on PATH)
+uv run cloakprompt redact --text "my secret key is AKIA1234567890ABCDEF"
+
+# Or activate the venv, then use cloakprompt directly
+source .venv/bin/activate
+cloakprompt --help
+```
+
+Alternative with pip:
+
+```bash
+pip install -e .
 pip install -e ".[dev]"
 ```
 
@@ -74,7 +85,7 @@ cloakprompt redact [OPTIONS]
 
 #### 1. Redact Inline Text
 ```bash
-cloakprompt redact --text "My AWS key is AKIA1234567890ABCDEF and password is secret123"
+cloakprompt redact --text "My AWS key is AKIA1234567890ABCDEF and password is Kushagra1204#"
 ```
 
 **Output:**
