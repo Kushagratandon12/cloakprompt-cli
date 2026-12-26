@@ -129,17 +129,16 @@ cloakprompt patterns
 cloakprompt redact --text "secret data" --details
 ```
 
-## 🌐 HTTP API
+## 🌐 HTTP API (repository only)
 
-CloakPrompt also ships an optional FastAPI server. It always uses the bundled pattern configuration (custom `--config` files are CLI-only).
+The FastAPI server lives in this repo for local development and as a **Docker image on Docker Hub**. It is **not** included in the [PyPI](https://pypi.org/project/cloakprompt/) package (PyPI installs the CLI only). Clone the repo, install the `api` dependency group, then run the server—or use Docker below. It always uses the bundled pattern configuration (custom `--config` files are CLI-only).
 
 ```bash
-# Install with the api extra
-uv sync --extra api          # or: pip install "cloakprompt[api]"
+uv sync --group api
 
 # Start the server (defaults to 127.0.0.1:8000)
-uv run cloakprompt-api
-# or: uvicorn cloakprompt.api.app:create_app --factory --host 0.0.0.0 --port 8000
+uv run python -m cloakprompt.api.main
+# or: uv run uvicorn cloakprompt.api.app:create_app --factory --host 0.0.0.0 --port 8000
 ```
 
 Interactive API docs use [Scalar](https://scalar.com) at `/docs` (OpenAPI schema at `/openapi.json`).
@@ -147,22 +146,41 @@ Interactive API docs use [Scalar](https://scalar.com) at `/docs` (OpenAPI schema
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/health` | Liveness check |
-| `GET` | `/v1/meta/version` | Package version |
-| `GET` | `/v1/patterns` | Pattern summary (`?include_regex=true` to include regexes) |
-| `POST` | `/v1/redact` | Redact JSON `{"text": "...", "include_details": false}` |
+| `GET` | `/redact/patterns` | Pattern summary (`?include_regex=true` to include regexes) |
+| `POST` | `/redact/redact` | Redact JSON `{"text": "...", "include_details": false}` |
 
 ```bash
-curl -s -X POST http://localhost:8000/v1/redact \
+curl -s -X POST http://localhost:8000/redact/redact \
   -H "Content-Type: application/json" \
   -d '{"text":"key=AKIA1234567890ABCDEF","include_details":true}'
 
-curl -s "http://localhost:8000/v1/patterns"
+curl -s "http://localhost:8000/redact/patterns"
 ```
+
+### Docker
+
+The API is published as a Docker image (not on PyPI). After a [GitHub Release](https://github.com/Kushagratandon12/cloakprompt-cli/releases), the workflow pushes to Docker Hub as `<your-dockerhub-user>/cloakprompt-api`.
+
+```bash
+docker pull <your-dockerhub-user>/cloakprompt-api:latest
+docker run --rm -p 8000:8000 <your-dockerhub-user>/cloakprompt-api:latest
+```
+
+Build locally:
+
+```bash
+docker build -t cloakprompt-api:local .
+docker run --rm -p 8000:8000 cloakprompt-api:local
+```
+
+OpenAPI docs: `http://localhost:8000/docs`. Override bind address/port with `CLOAKPROMPT_API_HOST` and `CLOAKPROMPT_API_PORT`.
+
+**GitHub Actions:** add repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (Docker Hub → Account Settings → Security → New Access Token).
 
 Notes:
 
 - Responses never include the original matched secret values, only pattern names, positions and placeholders.
-- Host and port for `cloakprompt-api` come from `CLOAKPROMPT_API_HOST` and `CLOAKPROMPT_API_PORT`.
+- Host and port come from `CLOAKPROMPT_API_HOST` and `CLOAKPROMPT_API_PORT`.
 - There is no built-in authentication; run it on a private network or behind an authenticating proxy.
 
 ## 🛡️ Supported Patterns
@@ -218,7 +236,7 @@ Custom configurations are merged with the default configuration:
 cloakprompt/
 ├── redaction.py        # Shared helpers used by CLI and API
 ├── cli/                # CLI entry point (Typer)
-├── api/                # HTTP API (FastAPI, optional extra)
+├── api/                # HTTP API (FastAPI; repo only, not on PyPI)
 ├── core/
 │   ├── parser.py       # YAML configuration parser
 │   └── redactor.py     # Text redaction engine
@@ -249,7 +267,7 @@ cloakprompt/
 │   ├── api/              # HTTP API
 │   │   ├── app.py        # create_app() and routes
 │   │   ├── schemas.py    # Pydantic models
-│   │   └── main.py       # cloakprompt-api entry point
+│   │   └── main.py       # `python -m cloakprompt.api.main`
 │   ├── core/             # Core functionality
 │   │   ├── __init__.py
 │   │   ├── parser.py     # Configuration parser

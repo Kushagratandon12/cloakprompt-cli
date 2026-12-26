@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cloakprompt"
-version = "0.1.4"
+version = "0.1.5"
 description = "Secure text redaction for LLM interactions"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,6 @@ keywords = [
     "security",
     "redaction",
     "cli",
-    "api",
     "llm",
     "privacy",
     "data-protection"
@@ -40,11 +39,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-api = [
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.30.0",
-    "scalar-fastapi>=1.0.0",
-]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
@@ -61,10 +55,10 @@ Repository = "https://github.com/Kushagratandon12/cloakprompt-cli"
 
 [project.scripts]
 cloakprompt = "cloakprompt.cli:main"
-cloakprompt-api = "cloakprompt.api.main:main"
 
 [tool.setuptools.packages.find]
 include = ["cloakprompt*"]
+exclude = ["cloakprompt.api"]
 
 [tool.setuptools.package-data]
 cloakprompt = ["config/*.yaml"]
@@ -76,6 +70,12 @@ dev = [
     "black>=23.0.0",
     "flake8>=6.0.0",
     "mypy>=1.0.0",
+]
+# Repo-only HTTP API (not published to PyPI). Use: uv sync --group api
+api = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "scalar-fastapi>=1.0.0",
 ]
 
 [tool.uv]
