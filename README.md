@@ -1,6 +1,6 @@
 # 🔒 CloakPrompt CLI
 
-[![PyPI version](https://badge.fury.io/py/cloakprompt.svg)](https://badge.fury.io/py/cloakprompt)
+[![PyPI version](https://img.shields.io/pypi/v/cloakprompt.svg)](https://pypi.org/project/cloakprompt/)
 
 **Secure text redaction for LLM interactions**
 
@@ -21,8 +21,8 @@ CloakPrompt is a command-line tool that automatically detects and redacts sensit
 
 ```bash
 # Clone the repository
-git clone https://github.com/Kushagratandon12/cloakprompt-cli.git
-cd cloakprompt-cli
+git clone https://github.com/Kushagratandon12/cloakprompt.git
+cd cloakprompt
 
 # Recommended: install with uv (builds and links the CLI into .venv/bin)
 uv sync
@@ -159,7 +159,7 @@ curl -s "http://localhost:8000/redact/patterns"
 
 ### Docker
 
-The API is published as a Docker image (not on PyPI). After a [GitHub Release](https://github.com/Kushagratandon12/cloakprompt-cli/releases), the workflow pushes to Docker Hub as `<your-dockerhub-user>/cloakprompt-api`.
+The API is published as a Docker image (not on PyPI). After a [GitHub Release](https://github.com/Kushagratandon12/cloakprompt/releases), the workflow pushes to Docker Hub as `<your-dockerhub-user>/cloakprompt-api`.
 
 ```bash
 docker pull <your-dockerhub-user>/cloakprompt-api:latest
@@ -313,8 +313,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🆘 Support
 
-- **Issues**: [GitHub Issues](https://github.com/Kushagratandon12/cloakprompt-cli/issues)
-- **Documentation**: [GitHub README](https://github.com/Kushagratandon12/cloakprompt-cli#readme)
+- **Issues**: [GitHub Issues](https://github.com/Kushagratandon12/cloakprompt/issues)
+- **Documentation**: [GitHub README](https://github.com/Kushagratandon12/cloakprompt#readme)
 
 **Created by [Kushagra Tandon](https://github.com/Kushagratandon12)**
 

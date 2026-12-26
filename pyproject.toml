@@ -48,10 +48,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Kushagratandon12/cloakprompt-cli"
-Documentation = "https://github.com/Kushagratandon12/cloakprompt-cli#readme"
-Repository = "https://github.com/Kushagratandon12/cloakprompt-cli"
-"Bug Reports" = "https://github.com/Kushagratandon12/cloakprompt-cli/issues"
+Homepage = "https://github.com/Kushagratandon12/cloakprompt"
+Documentation = "https://github.com/Kushagratandon12/cloakprompt#readme"
+Repository = "https://github.com/Kushagratandon12/cloakprompt"
+"Bug Reports" = "https://github.com/Kushagratandon12/cloakprompt/issues"
 
 [project.scripts]
 cloakprompt = "cloakprompt.cli:main"

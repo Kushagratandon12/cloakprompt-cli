@@ -4,7 +4,7 @@
 #   1. PyPI: Account → Publishing → Add a new pending publisher → GitHub
 #      - PyPI project name: cloakprompt
 #      - Owner: Kushagratandon12
-#      - Repository: cloakprompt-cli
+#      - Repository: cloakprompt
 #      - Workflow filename: pypi-publish.yml
 #      - Environment name: pypi
 #   2. GitHub: Repo → Settings → Environments → New environment → name: pypi
