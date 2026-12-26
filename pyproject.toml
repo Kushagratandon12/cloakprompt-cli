@@ -16,6 +16,7 @@ keywords = [
     "security",
     "redaction",
     "cli",
+    "api",
     "llm",
     "privacy",
     "data-protection"
@@ -39,6 +40,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+api = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "scalar-fastapi>=1.0.0",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
@@ -55,6 +61,7 @@ Repository = "https://github.com/Kushagratandon12/cloakprompt-cli"
 
 [project.scripts]
 cloakprompt = "cloakprompt.cli:main"
+cloakprompt-api = "cloakprompt.api.main:main"
 
 [tool.setuptools.packages.find]
 include = ["cloakprompt*"]

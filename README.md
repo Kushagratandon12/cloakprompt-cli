@@ -84,11 +84,13 @@ cloakprompt redact [OPTIONS]
 ### Examples
 
 #### 1. Redact Inline Text
+
 ```bash
-cloakprompt redact --text "My AWS key is AKIA1234567890ABCDEF and password is Kushagra1204#"
+cloakprompt redact --text "My AWS key is AKIA1234567890ABCDEF and password is testing1204#"
 ```
 
 **Output:**
+
 ```
 🔒 CLOAKPROMPT
 Secure text redaction for LLM interactions
@@ -98,29 +100,70 @@ My AWS key is <REDACT_AWS_ACCESS_KEY> and password is <REDACT_PASSWORD>
 ```
 
 #### 2. Redact File Content
+
 ```bash
 cloakprompt redact --file application.log
 ```
 
 #### 3. Redact with Custom Configuration
+
 ```bash
 cloakprompt redact --file config.yaml --config my-security-rules.yaml
 ```
 
 #### 4. Redact from Stdin
+
 ```bash
 cat sensitive.log | cloakprompt redact --stdin
 ```
 
 #### 5. Show Pattern Summary
+
 ```bash
 cloakprompt patterns
 ```
 
 #### 6. Show Redaction Details
+
 ```bash
 cloakprompt redact --text "secret data" --details
 ```
+
+## 🌐 HTTP API
+
+CloakPrompt also ships an optional FastAPI server. It always uses the bundled pattern configuration (custom `--config` files are CLI-only).
+
+```bash
+# Install with the api extra
+uv sync --extra api          # or: pip install "cloakprompt[api]"
+
+# Start the server (defaults to 127.0.0.1:8000)
+uv run cloakprompt-api
+# or: uvicorn cloakprompt.api.app:create_app --factory --host 0.0.0.0 --port 8000
+```
+
+Interactive API docs use [Scalar](https://scalar.com) at `/docs` (OpenAPI schema at `/openapi.json`).
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Liveness check |
+| `GET` | `/v1/meta/version` | Package version |
+| `GET` | `/v1/patterns` | Pattern summary (`?include_regex=true` to include regexes) |
+| `POST` | `/v1/redact` | Redact JSON `{"text": "...", "include_details": false}` |
+
+```bash
+curl -s -X POST http://localhost:8000/v1/redact \
+  -H "Content-Type: application/json" \
+  -d '{"text":"key=AKIA1234567890ABCDEF","include_details":true}'
+
+curl -s "http://localhost:8000/v1/patterns"
+```
+
+Notes:
+
+- Responses never include the original matched secret values, only pattern names, positions and placeholders.
+- Host and port for `cloakprompt-api` come from `CLOAKPROMPT_API_HOST` and `CLOAKPROMPT_API_PORT`.
+- There is no built-in authentication; run it on a private network or behind an authenticating proxy.
 
 ## 🛡️ Supported Patterns
 
@@ -164,6 +207,7 @@ patterns:
 ### Configuration Merging
 
 Custom configurations are merged with the default configuration:
+
 - New categories are added
 - Existing rules are updated if they have the same name
 - New rules are appended to existing categories
@@ -172,7 +216,9 @@ Custom configurations are merged with the default configuration:
 
 ```
 cloakprompt/
-├── cli.py              # CLI entry point (Typer)
+├── redaction.py        # Shared helpers used by CLI and API
+├── cli/                # CLI entry point (Typer)
+├── api/                # HTTP API (FastAPI, optional extra)
 ├── core/
 │   ├── parser.py       # YAML configuration parser
 │   └── redactor.py     # Text redaction engine
@@ -184,23 +230,10 @@ cloakprompt/
 
 ### Core Components
 
-- **`ConfigParser`**: Loads and merges YAML configuration files
-- **`TextRedactor`**: Applies regex patterns to redact sensitive information
-- **`InputLoader`**: Handles different input sources (text, file, stdin)
-- **`CLI`**: Orchestrates the redaction process with rich terminal output
-
-## 🧪 Testing
-
-```bash
-# Install test dependencies
-pip install pytest pytest-cov
-
-# Run tests
-pytest
-
-# Run with coverage
-pytest --cov=cloakprompt
-```
+- `ConfigParser`: Loads and merges YAML configuration files
+- `TextRedactor`: Applies regex patterns to redact sensitive information
+- `InputLoader`: Handles different input sources (text, file, stdin)
+- `CLI`: Orchestrates the redaction process with rich terminal output
 
 ## 📦 Development
 
@@ -209,7 +242,14 @@ pytest --cov=cloakprompt
 ```
 ├── cloakprompt/           # Main package
 │   ├── __init__.py       # Package initialization
-│   ├── cli.py            # CLI entry point
+│   ├── redaction.py      # Shared helpers for CLI and API
+│   ├── cli/              # CLI entry point
+│   │   ├── __init__.py   # main()
+│   │   └── app.py        # Typer commands
+│   ├── api/              # HTTP API
+│   │   ├── app.py        # create_app() and routes
+│   │   ├── schemas.py    # Pydantic models
+│   │   └── main.py       # cloakprompt-api entry point
 │   ├── core/             # Core functionality
 │   │   ├── __init__.py
 │   │   ├── parser.py     # Configuration parser
@@ -234,6 +274,7 @@ pytest --cov=cloakprompt
 ### Code Quality
 
 The project uses:
+
 - **Type hints** for better code quality
 - **Comprehensive docstrings** for all functions
 - **Logging** for debugging and monitoring
